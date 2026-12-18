@@ -2,6 +2,8 @@
 
 A compact request-management application for the Prewise Digital full-stack assignment. Creators prepare and submit drafts; reviewers approve or reject submitted requests. Status changes and authorization are enforced by the API.
 
+**Live application:** [prewise-request-desk.vercel.app](https://prewise-request-desk.vercel.app)
+
 ## Quick start
 
 Requires Node.js 22+ and npm.
@@ -79,6 +81,9 @@ npm run build
 Import the GitHub repository into Vercel as a Next.js project, add the environment variables listed above, and deploy. Set `SESSION_SECRET` and both Supabase variables for a reliable deployment. The in-memory repository is intended for a single local server process.
 
 ## Demo walkthrough
+
+[Watch the recorded live walkthrough (WebM)](https://github.com/sidhant8/prewise-request-desk/releases/download/v1.0.0/request-desk-walkthrough.webm).
+
 
 1. In Creator mode, create a new draft and open its details.
 2. Submit the draft for review.

@@ -5,3 +5,5 @@ node_modules/
 *.tsbuildinfo
 .DS_Store
 next-env.d.ts
+.vercel
+request-desk-walkthrough.webm
