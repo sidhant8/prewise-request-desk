@@ -27,6 +27,7 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+        max_completion_tokens: 1000,
         messages: [
           {
             role: "system",
@@ -53,6 +54,12 @@ export async function POST(request: Request) {
         },
       }),
     });
+    if (response.status === 429)
+      throw new ApiError(
+        503,
+        "AI_QUOTA_UNAVAILABLE",
+        "The AI service has reached its quota. Try again later or enter the fields manually.",
+      );
     if (!response.ok)
       throw new ApiError(
         502,

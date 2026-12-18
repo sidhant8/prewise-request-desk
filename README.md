@@ -18,7 +18,7 @@ Open http://localhost:3000. The application opens a login page. Choose a demo ac
 
 1. Create a Supabase project.
 2. Run `supabase/schema.sql` in its SQL Editor. This creates the two tables, indexes, demo users and enables row-level security.
-3. Add your project URL and server-only service role key to `.env.local`.
+3. Add your project URL and server-only secret key (or legacy service role key) to `.env.local`.
 4. Add a strong session secret (`openssl rand -hex 32`).
 5. Restart the app. The dashboard uses persistent database rows; create a request to get started.
 

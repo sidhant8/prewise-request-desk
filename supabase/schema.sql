@@ -13,6 +13,9 @@ create table if not exists public.requests (
 );
 alter table public.users enable row level security;
 alter table public.requests enable row level security;
+-- The backend uses a server-only service credential; public roles have no policies.
+grant select on public.users to service_role;
+grant select, insert, update on public.requests to service_role;
 create index if not exists requests_creator_idx on public.requests ("createdBy");
 insert into public.users (id, role) values
 ('00000000-0000-4000-8000-000000000001', 'Creator'),
