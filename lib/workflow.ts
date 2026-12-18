@@ -37,7 +37,8 @@ export const createSchema = z.strictObject({
 });
 export const transitionSchema = z.strictObject({ status: z.enum(statuses) });
 export const sessionSchema = z.strictObject({
-  role: z.enum(["Creator", "Reviewer"]),
+  email: z.email().trim().toLowerCase(),
+  password: z.string().min(1).max(200),
 });
 export const extractionSchema = z.strictObject({
   text: z.string().trim().min(1).max(6000),

@@ -12,7 +12,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. The application starts in the Creator demo account. Use the profile selector at the bottom of the sidebar to switch between Creator and Reviewer. The local demo includes five sample records and needs no external infrastructure. In-memory changes are lost when the server restarts.
+Open http://localhost:3000. The application opens a login page. Choose a demo account to autofill its email and password, then sign in. Sign out from the sidebar to switch accounts. The Creator account is `creator@requestdesk.test` / `Creator@123`; the Reviewer account is `reviewer@requestdesk.test` / `Reviewer@123`. The local demo includes five sample records and needs no external infrastructure. In-memory changes are lost when the server restarts.
 
 ## Configure PostgreSQL (Supabase)
 
@@ -34,7 +34,7 @@ For AI extraction, open New request, choose Extract with AI, enter a natural-lan
 
 ## Architecture
 
-- `app/page.tsx` is the responsive dashboard and request detail/create panel.
+- `app/page.tsx` protects the dashboard route. `app/dashboard.tsx` contains the responsive dashboard and request detail/create panel; `app/login/` contains the login page.
 - `app/api/` contains Next.js App Router HTTP handlers.
 - `lib/workflow.ts` contains the domain types, Zod schemas and centralized transition rules shared by the UI and API.
 - `lib/session.ts` signs and verifies HTTP-only demo-account cookies; role and user ID are derived on the server.
@@ -53,14 +53,15 @@ For AI extraction, open New request, choose Extract with AI, enter a natural-lan
 
 Approved, Rejected and Cancelled are terminal states. The cancellation criterion says before approval; this implementation treats settled rejections as terminal as well. Reviewers see non-draft requests. Creators see their own requests. The PRD permits in-memory storage, while the recruitment email asks for PostgreSQL and structured LLM extraction, so both are supported.
 
-The two demo accounts are intentionally selectable without passwords to simplify evaluation. The API derives identity from a signed session rather than accepting arbitrary roles on mutation requests. This is an evaluation login, not a production identity system. A multi-user production deployment would use Supabase Auth with verified identities and assigned roles, remove the unrestricted demo-session endpoint, and implement per-user database access policies. The service role key must never be exposed to the browser.
+The two demo accounts use publicly provided evaluation credentials. The server checks the submitted email and password, then issues a signed HTTP-only session cookie. Roles are derived from that session. A multi-user production deployment would use Supabase Auth with verified identities and assigned roles, individual credentials, and per-user database access policies. The service role key must never be exposed to the browser.
 
 ### API
 
 | Method | Route                          | Purpose                                                   |
 | ------ | ------------------------------ | --------------------------------------------------------- |
 | GET    | `/api/session`                 | Get current user                                          |
-| POST   | `/api/session`                 | Select demo account (`{ "role": "Creator" }`)             |
+| POST   | `/api/session`                 | Sign in (`{ "email": "...", "password": "..." }`)         |
+| DELETE | `/api/session`                 | Sign out and clear session                                |
 | GET    | `/api/requests`                | List visible requests                                     |
 | POST   | `/api/requests`                | Create draft (`{ "title": "...", "description": "..." }`) |
 | PATCH  | `/api/requests/:id/transition` | Apply transition (`{ "status": "Submitted" }`)            |
@@ -81,6 +82,6 @@ Import the GitHub repository into Vercel as a Next.js project, add the environme
 
 1. In Creator mode, create a new draft and open its details.
 2. Submit the draft for review.
-3. Select Reviewer using the sidebar profile selector, then approve the submitted request.
-4. Switch back to Creator and verify the request is approved, with no further actions.
+3. Sign out using the sidebar, sign in as Reviewer, then approve the submitted request.
+4. Sign out and sign in as Creator and verify the request is approved, with no further actions.
 5. Create another draft, cancel it, and demonstrate the AI extractor if configured.

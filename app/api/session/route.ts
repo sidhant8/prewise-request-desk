@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { failure } from "@/lib/api";
-import { getSession, setSession } from "@/lib/session";
+import { clearSession, getSession, setSession } from "@/lib/session";
 import { sessionSchema } from "@/lib/workflow";
 export async function GET() {
   try {
@@ -11,8 +11,17 @@ export async function GET() {
 }
 export async function POST(request: Request) {
   try {
-    const { role } = sessionSchema.parse(await request.json());
-    return NextResponse.json({ user: await setSession(role) });
+    const { email, password } = sessionSchema.parse(await request.json());
+    return NextResponse.json({ user: await setSession(email, password) });
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function DELETE() {
+  try {
+    await clearSession();
+    return NextResponse.json({ user: null });
   } catch (error) {
     return failure(error);
   }

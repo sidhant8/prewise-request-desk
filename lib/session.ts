@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { ApiError, users, type Role } from "./workflow";
-const cookieName = "prewise_session";
+import { demoAccounts } from "./demo-accounts";
+const cookieName = "prewise_session_v2";
 function signature(value: string) {
   const secret =
     process.env.SESSION_SECRET ||
@@ -16,7 +17,18 @@ function signature(value: string) {
     );
   return createHmac("sha256", secret).update(value).digest("hex");
 }
-export async function setSession(role: Role) {
+export async function setSession(email: string, password: string) {
+  const role = (Object.keys(demoAccounts) as Role[]).find(
+    (role) =>
+      demoAccounts[role].email === email &&
+      demoAccounts[role].password === password,
+  );
+  if (!role)
+    throw new ApiError(
+      401,
+      "INVALID_CREDENTIALS",
+      "Incorrect email or password.",
+    );
   const value = `${role}.${Date.now() + 86400000}`;
   (await cookies()).set(cookieName, `${value}.${signature(value)}`, {
     httpOnly: true,
@@ -26,6 +38,9 @@ export async function setSession(role: Role) {
     maxAge: 86400,
   });
   return users[role];
+}
+export async function clearSession() {
+  (await cookies()).delete(cookieName);
 }
 export async function getSession() {
   const token = (await cookies()).get(cookieName)?.value;
