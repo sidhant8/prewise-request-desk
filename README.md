@@ -82,7 +82,7 @@ Import the GitHub repository into Vercel as a Next.js project, add the environme
 
 ## Demo walkthrough
 
-[Watch the recorded live walkthrough (WebM)](https://github.com/sidhant8/prewise-request-desk/releases/download/v1.0.0/request-desk-walkthrough.webm).
+[Watch the narrated live walkthrough (MP4)](https://github.com/sidhant8/prewise-request-desk/releases/download/v1.0.0/request-desk-walkthrough.mp4).
 
 
 1. In Creator mode, create a new draft and open its details.
